@@ -1,0 +1,61 @@
+# PEFT Adapter Integration - Default Configuration
+# -------------------------------------------------
+# This config defines all parameters for the end-to-end LoRA adapter workflow.
+
+# Base model
+model:
+  name_or_path: "facebook/opt-125m"
+  torch_dtype: "float32"           # float32, float16, bfloat16
+  device_map: null                 # null (auto-select), "auto", "cpu", "cuda"
+
+# LoRA adapter configuration
+adapter:
+  r: 8                             # Rank of the low-rank matrices
+  lora_alpha: 16                   # Scaling factor (usually 2x rank)
+  target_modules:                  # Modules to apply LoRA to
+    - "q_proj"
+    - "v_proj"
+  lora_dropout: 0.05              # Dropout probability for LoRA layers
+  bias: "none"                     # "none", "all", or "lora_only"
+  task_type: "CAUSAL_LM"          # CAUSAL_LM, SEQ_CLS, SEQ_2_SEQ_LM, TOKEN_CLS
+  modules_to_save: null            # Additional modules to save fully (e.g., ["lm_head"])
+
+# Training parameters
+training:
+  output_dir: "./outputs"
+  num_train_epochs: 3
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  learning_rate: 3.0e-4            # Higher LR typical for adapter training
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  logging_steps: 10
+  save_strategy: "epoch"
+  eval_strategy: "epoch"
+  fp16: false
+  bf16: false
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0
+
+# Dataset
+dataset:
+  name: "imdb"                     # HuggingFace dataset name
+  text_column: "text"              # Column containing input text
+  label_column: "label"            # Column containing labels (if applicable)
+  max_length: 512                  # Maximum sequence length
+  train_split: "train[:1000]"      # Training split (subset for demo)
+  eval_split: "test[:200]"         # Evaluation split (subset for demo)
+
+# Adapter save/load
+adapter_io:
+  save_dir: "./adapter_weights"    # Where to save adapter weights
+  adapter_name: "default"          # Name for the adapter
+
+# Quantization (optional, for QLoRA)
+quantization:
+  enabled: false
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "bfloat16"
+  bnb_4bit_use_double_quant: true
